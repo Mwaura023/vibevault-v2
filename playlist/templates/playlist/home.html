@@ -1,7 +1,7 @@
 {% extends "playlist/base.html" %}
 {% load static %}
 
-{% block title %}Home - MwauraTony's Playlist Hub{% endblock %}
+{% block title %}Home - VibeVault{% endblock %}
 
 {% block content %}
 <!-- Hero Section -->
@@ -16,41 +16,96 @@
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-lg-9">
-                <h1 style="color: #fff; font-size: 3.2rem; font-weight: 700; margin-bottom: 1rem; letter-spacing: -1px;">
-                    🎵 Your Personal Vibe Vault
+                <h1 style="color: #fff; font-size: 3rem; font-weight: 700; margin-bottom: 1rem;">
+                    🎵 Welcome to VibeVault
                 </h1>
-                <p style="color: #f3f4f6; font-size: 1.15rem; margin-bottom: 1.5rem; line-height: 1.7;">
+                <p style="color: #f3f4f6; font-size: 1.1rem; margin-bottom: 1.5rem; line-height: 1.6;">
                     Curated playlists and the hottest music events in Nairobi. 
                     From reggae and riddim to RnB, soul, and beyond — your vibes, your way.
                 </p>
                 <p style="color: #dbeafe; font-size: 0.95rem; margin-bottom: 2.5rem;">
                     Reggae • RnB • Bongos • Soul • Hip Hop • Riddim
                 </p>
+
+                <!-- Explore Buttons -->
                 <div class="d-flex gap-3 justify-content-center flex-wrap">
-                    <a href="#categories" class="btn-hero">Playlists</a>
-                    <a href="{% url 'event_finder' %}" class="btn-hero btn-alt">Events</a>
+                    <a href="#categories" class="btn-hero">🎧 Explore Categories</a>
+                    <a href="{% url 'event_finder' %}" class="btn-hero btn-alt">🎤 Events</a>
                 </div>
             </div>
         </div>
     </div>
 </section>
 
+<!-- Categories Section -->
+<section id="categories" class="category-grid py-5" style="background:#0f172a; border-radius:16px; margin:2rem 0;">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold mb-3" style="color:#fff;">🎧 Suggested Playlists</h2>
+            <p style="color:#94a3b8; font-size:0.95rem;">
+                Discover playlists curated with love and good vibes.
+            </p>
+        </div>
+        <div class="row">
+            {% for category in categories %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="category-card h-100" style="background:#1e293b; border-radius:12px; overflow:hidden;">
+                    {% if category.image %}
+                    <img src="{{ category.image }}" class="card-img-top" alt="{{ category.name }}">
+                    {% else %}
+                    <img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&h=200&fit=crop"
+                        class="card-img-top" alt="{{ category.name }}">
+                    {% endif %}
+                    <div class="card-body text-center p-3">
+                        <h5 class="card-title" style="color:#fff;">{{ category.name }}</h5>
+                        <p class="card-text" style="color: #cbd5e1; font-size:0.9rem;">
+                            {{ category.description|truncatechars:100 }}
+                        </p>
+                        <a href="{% url 'category_detail' category.slug %}" class="btn btn-primary btn-sm">
+                            Explore {{ category.name }}
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Buttons for Playlists -->
+        <div class="text-center mt-5">
+            {% if user.is_authenticated %}
+            <a href="{% url 'add_playlist' %}" class="btn btn-success me-3">➕ Add Your Playlist</a>
+            <a href="{% url 'my_playlists' %}" class="btn btn-outline-light">📂 My Playlists</a>
+            {% endif %}
+            <a href="{% url 'playlist_hub' %}" class="btn btn-primary">🎶 Browse All Playlists</a>
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section id="about" class="py-5">
+    <div class="container text-center">
+        <h2 class="fw-bold mb-3" style="color:#fff;">About VibeVault</h2>
+        <p style="color:#cbd5e1; max-width:700px; margin:auto; font-size:1rem; line-height:1.6;">
+            Your vibe curator for reggae, riddims, and beyond.
+            From soulful playlists to epic music events, we’ve got your Nairobi music scene covered!
+            Discover, share, and connect with fellow music lovers.
+        </p>
+    </div>
+</section>
+
 <style>
     .btn-hero {
-        padding: 0.85rem 2.2rem;
-        border-radius: 9999px;
-        font-size: 1rem;
-        font-weight: 600;
-        text-decoration: none;
-        transition: all 0.3s ease;
         background: #fff;
-        color: #6a11cb;
-        border: 2px solid transparent;
-        box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        color: #1e293b;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 1rem;
+        text-decoration: none;
+        transition: all 0.3s ease-in-out;
     }
     .btn-hero:hover {
-        background: #f1f5f9;
-        color: #2575fc;
+        background: #f3f4f6;
         transform: translateY(-2px);
     }
     .btn-hero.btn-alt {
@@ -59,76 +114,7 @@
         color: #fff;
     }
     .btn-hero.btn-alt:hover {
-        background: #fff;
-        color: #2575fc;
+        background: rgba(255, 255, 255, 0.1);
     }
 </style>
-
-
-
-<!-- Categories Section -->
-<section id="categories" class="category-grid">
-    <div class="container">
-        <div class="text-center mb-5">
-            <h2 class="display-5 fw-bold mb-3">🎧 Music Categories</h2>
-            <p class="text-muted" style="color: #cccccc !important;">Discover playlists curated with love and good vibes</p>
-        </div>
-        <div class="row">
-            {% for category in categories %}
-            <div class="col-lg-4 col-md-6 mb-4">
-                <div class="category-card h-100">
-                    {% if category.image %}
-                    <img src="{{ category.image }}" class="card-img-top" alt="{{ category.name }}">
-                    {% else %}
-                    <img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&h=200&fit=crop" 
-                         class="card-img-top" alt="{{ category.name }}">
-                    {% endif %}
-                    <div class="card-body text-center">
-                        <h5 class="card-title">{{ category.name }}</h5>
-                        <p class="card-text" style="color: var(--text-light);">{{ category.description|truncatechars:120 }}</p>
-                        <a href="{% url 'category_detail' category.slug %}" class="btn btn-primary">
-                            Explore {{ category.name }}
-                            <i class="fas fa-arrow-right ms-2"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-    </div>
-</section>
-
-<!-- Event Teaser Section -->
-<section class="py-5">
-    <div class="container">
-        <div class="text-center mb-5">
-            <h2 class="display-5 fw-bold mb-3">🎤 Reggae & Music Events</h2>
-            <p class="text-muted" style="color: #cccccc !important;">Feel the rhythm at Nairobi’s hottest reggae nights, plus rhumba, mugithi, RnB, and soul events to keep you grooving!</p>
-            <a href="{% url 'event_finder' %}" class="btn btn-primary">Find Events</a>
-        </div>
-    </div>
-</section>
-
-<!-- About Section -->
-<section id="about" class="py-5">
-    <div class="container">
-        <div class="row align-items-center">
-            <div class="col-lg-6">
-                <h2 class="display-5 fw-bold mb-4">About MwauraTony</h2>
-                <p class="lead mb-4" style="color: var(--text-light);">
-                    Hey TikTok fam! I'm MwauraTony, your vibe curator for reggae, riddims, and beyond. 
-                    From soulful playlists to epic music events, I’ve got your Nairobi music scene covered!
-                </p>
-                <p class="text-muted" style="color: var(--text-light);">
-                    Join 12K+ followers who trust my taste. Explore Spotify playlists and catch live reggae, RnB, and more!
-                </p>
-            </div>
-            <div class="col-lg-6 text-center">
-                <div class="floating">
-                    <i class="fas fa-music" style="font-size: 8rem; opacity: 0.1;"></i>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
 {% endblock %}

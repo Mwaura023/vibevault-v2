@@ -7,14 +7,6 @@ class CategoryAdmin(admin.ModelAdmin):
     list_display = ['name', 'slug']
     prepopulated_fields = {'slug': ('name',)}
 
-
-@admin.register(Playlist)
-class PlaylistAdmin(admin.ModelAdmin):
-    list_display = ['title', 'category', 'slug']
-    list_filter = ['category']
-    prepopulated_fields = {'slug': ('title',)}
-
-
 class TicketOptionInline(admin.TabularInline):
     model = TicketOption
     extra = 1  # always show one empty row for adding new tickets
@@ -31,3 +23,10 @@ class EventAdmin(admin.ModelAdmin):
     def min_ticket_price(self, obj):
         return obj.min_ticket_price()
     min_ticket_price.short_description = "Lowest Price"
+
+
+@admin.register(Playlist)
+class PlaylistAdmin(admin.ModelAdmin):
+    list_display = ['title', 'user', 'category', 'created_at', 'is_approved']
+    list_filter = ['category', 'is_approved', 'created_at']
+    search_fields = ['title', 'description']

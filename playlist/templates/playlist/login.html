@@ -1,0 +1,28 @@
+{% extends "playlist/base.html" %}
+{% load static %}
+
+{% block title %}Log In - Vibe Vault{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+
+<div class="auth-container">
+    <h2>Welcome Back</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            {{ form.username.label_tag }}
+            {{ form.username }}
+        </div>
+        <div class="form-group">
+            {{ form.password.label_tag }}
+            {{ form.password }}
+        </div>
+        <button type="submit" class="btn-submit">Log In</button>
+    </form>
+
+    <p class="auth-alt">
+        Don’t have an account? <a href="{% url 'signup' %}">Sign Up</a>
+    </p>
+</div>
+{% endblock %}

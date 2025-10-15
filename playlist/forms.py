@@ -1,7 +1,11 @@
+# playlist/forms.py
+from datetime import datetime
 from django import forms
 from django.forms import modelformset_factory
-from .models import Event, TicketOption
-from datetime import datetime
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.models import User
+
+from .models import Event, TicketOption, Playlist
 
 
 class EventForm(forms.ModelForm):
@@ -19,20 +23,9 @@ class EventForm(forms.ModelForm):
     class Meta:
         model = Event
         fields = ['name', 'genre', 'custom_genre', 'venue', 'description', 'ticket_link', 'image_url']
-    
-    def clean(self):
-        cleaned_data = super().clean()
-        genre = cleaned_data.get('genre')
-        custom_genre = cleaned_data.get('custom_genre')
-
-        if genre == 'other' and not custom_genre:
-            self.add_error('custom_genre', 'Please specify the event type if you select Other.')
-
-        return cleaned_data
 
     def save(self, commit=True):
         instance = super().save(commit=False)
-        # combine date + time into datetime
         date = self.cleaned_data.get('event_date')
         time = self.cleaned_data.get('event_time')
         if date and time:
@@ -42,7 +35,6 @@ class EventForm(forms.ModelForm):
         return instance
 
 
-# Form for ticket options
 class TicketOptionForm(forms.ModelForm):
     class Meta:
         model = TicketOption
@@ -53,10 +45,55 @@ class TicketOptionForm(forms.ModelForm):
         }
 
 
-# Formset (allows multiple ticket options)
 TicketOptionFormSet = modelformset_factory(
     TicketOption,
     form=TicketOptionForm,
     extra=1,
     can_delete=True
 )
+
+
+# -------------------------
+# Signup form (simple)
+# -------------------------
+class SignupForm(UserCreationForm):
+    email = forms.EmailField(required=False, help_text="Optional — we won't spam you")
+
+    class Meta:
+        model = User
+        fields = ("username", "email", "password1", "password2")
+
+    def __init__(self, *args, **kwargs):
+        super(SignupForm, self).__init__(*args, **kwargs)
+        self.fields['username'].widget.attrs.update({'placeholder': 'Display name', 'autocomplete': 'username'})
+        self.fields['email'].widget.attrs.update({'placeholder': 'Email (optional)', 'autocomplete': 'email'})
+        self.fields['password1'].widget.attrs.update({'autocomplete': 'new-password'})
+        self.fields['password2'].widget.attrs.update({'autocomplete': 'new-password'})
+
+
+class PlaylistForm(forms.ModelForm):
+    class Meta:
+        model = Playlist
+        fields = ['title', 'description', 'category', 'spotify_link', 'image']
+        widgets = {
+            'name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter playlist name'
+            }),
+            'description': forms.Textarea(attrs={
+                'class': 'form-control',
+                'placeholder': 'Write a short vibe description (optional)',
+                'rows': 3
+            }),
+            'category': forms.Select(attrs={
+                'class': 'form-select'
+            }),
+            'spotify_link': forms.URLInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Paste your Spotify link (optional)'
+            }),
+            'image': forms.URLInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Paste an image link (optional)'
+            }),
+        }

@@ -2,6 +2,7 @@
 from django.db import models
 from django.utils.text import slugify
 from django.utils import timezone
+from django.contrib.auth.models import User
 
 class Category(models.Model):
     name = models.CharField(max_length=100)
@@ -19,13 +20,28 @@ class Category(models.Model):
 
 
 class Playlist(models.Model):
-    category = models.ForeignKey(Category, on_delete=models.CASCADE, related_name="playlists")
+    category = models.ForeignKey(
+        "Category",
+        on_delete=models.CASCADE,
+        related_name="playlists",
+        null=True,  # allow null for now
+        blank=True
+    )
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="playlists",
+        null=True,  # allow null so old rows don’t break
+        blank=True
+    )
     title = models.CharField(max_length=200)
-    description = models.TextField(blank=True)
+    description = models.TextField(blank=True, null=True)
     spotify_link = models.URLField(blank=True, null=True)
     drive_link = models.URLField(blank=True, null=True)
-    image = models.URLField(blank=True, null=True)
+    image = models.URLField(blank=True, null=True)   # ✅ preserved
     slug = models.SlugField(unique=True, blank=True)
+    created_at = models.DateTimeField(default=timezone.now, editable=False)  # ✅ safe default
+    is_approved = models.BooleanField(default=False)
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -33,7 +49,10 @@ class Playlist(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return self.title
+        return f"{self.title} by {self.user.username if self.user else 'Unknown'}"
+
+
+
 
 
 class Event(models.Model):

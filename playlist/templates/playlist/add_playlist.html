@@ -1,0 +1,69 @@
+{% extends "playlist/base.html" %}
+{% load static %}
+
+{% block title %}Add Playlist - Vibe Vault{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+
+<style>
+    /* Override for playlist form fields */
+    .auth-box input,
+    .auth-box textarea,
+    .auth-box select {
+        width: 100%;
+        padding: 12px;
+        border-radius: 6px;
+        border: 1px solid #334155;
+        background: #0f172a;
+        color: #e2e8f0;
+        font-size: 0.95rem;
+    }
+
+    .auth-box input::placeholder,
+    .auth-box textarea::placeholder {
+        color: #94a3b8; /* soft gray instead of white */
+        opacity: 1;
+    }
+
+    .auth-box input:focus,
+    .auth-box textarea:focus,
+    .auth-box select:focus {
+        outline: none;
+        border-color: #3b82f6;
+        box-shadow: 0 0 6px rgba(59,130,246,0.5);
+    }
+
+    .auth-btn {
+        width: 100%;
+        margin-top: 15px;
+    }
+</style>
+
+<div class="auth-container">
+    <div class="auth-box">
+        <h2 class="auth-title">🎶 Add Your Playlist</h2>
+
+        <form method="post" onsubmit="gtag('event', 'submit_add_playlist', {
+            'event_category': 'User Interaction',
+            'event_label': 'Add Playlist Form',
+            'value': 1
+        });">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="form-group">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {% if field.errors %}
+                        <div class="error">{{ field.errors|join:", " }}</div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="auth-btn">Submit Playlist</button>
+        </form>
+
+        <p class="auth-note">Your playlist will be reviewed before it appears on the site.</p>
+    </div>
+</div>
+{% endblock %}
