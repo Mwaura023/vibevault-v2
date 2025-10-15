@@ -18,11 +18,15 @@ DEBUG = False
 ALLOWED_HOSTS = [
     'localhost',
     '127.0.0.1', 
-    'mwauaratony-playlist.onrender.com',
+    'vibevault-v2.onrender.com',  # **Your new Render domain**
+    '.onrender.com',  # **Wildcard for all Render subdomains**
     '.pythonanywhere.com',
     '127.0.0.1:8000',
     'localhost:8000',
 ]
+# **Optional but recommended: Add dynamic Render var**
+if 'RENDER_EXTERNAL_HOSTNAME' in os.environ:
+    ALLOWED_HOSTS.append(os.environ.get('RENDER_EXTERNAL_HOSTNAME'))
 
 # Application definition
 INSTALLED_APPS = [
